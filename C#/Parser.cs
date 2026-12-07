@@ -194,7 +194,7 @@ namespace ExprCS
                     return false;
             }
             
-            while ( count )
+            while ( count > 0 )
             {
                 right = m_stack[m_top--];
                 left = m_stack[m_top--];
