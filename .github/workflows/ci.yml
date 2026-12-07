@@ -1,0 +1,90 @@
+name: Build and Test
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  build-linux:
+    name: Ubuntu (C, C++, Java, C#)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install compilers (GCC, JDK, Mono)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential default-jdk mono-mcs
+
+      - name: Build and Test C
+        run: |
+          cd C
+          gcc -Wall -Wextra -std=c99 -O3 ParseExpr.c parser.c lexer.c -lm -o exprparser_c
+          printf '(2 + 3) * 4 - 2^3\n\n' | ./exprparser_c | grep -F "12"
+
+      - name: Build and Test C++
+        run: |
+          cd C++
+          g++ -Wall -Wextra -std=c++11 -O3 ParseExpr.cpp parser.cpp lexer.cpp -lm -o exprparser_cpp
+          printf '(2 + 3) * 4 - 2^3\n\n' | ./exprparser_cpp | grep -F "12"
+
+      - name: Build and Test Java
+        run: |
+          cd Java
+          javac ExprJava.java CParser.java CLexer.java
+          printf '(2 + 3) * 4 - 2^3\n\n' | java ExprJava | grep -F "12"
+
+      - name: Build and Test C#
+        run: |
+          cd C#
+          mcs -out:exprparser_cs.exe program.cs Parser.cs Lexer.cs
+          printf '(2 + 3) * 4 - 2^3\n\n' | mono exprparser_cs.exe | grep -F "12"
+
+  build-windows:
+    name: Windows Native (C, C++, Java, C#)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup MSYS2 (GCC)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Build and Test C & C++ (MinGW-w64)
+        shell: msys2 {0}
+        run: |
+          cd C
+          gcc -Wall -Wextra -std=c99 -O3 ParseExpr.c parser.c lexer.c -lm -o exprparser_c.exe
+          printf '(2 + 3) * 4 - 2^3\n\n' | ./exprparser_c.exe | grep -F "12"
+          cd ../C++
+          g++ -Wall -Wextra -std=c++11 -O3 ParseExpr.cpp parser.cpp lexer.cpp -lm -o exprparser_cpp.exe
+          printf '(2 + 3) * 4 - 2^3\n\n' | ./exprparser_cpp.exe | grep -F "12"
+
+      - name: Build and Test Java
+        shell: bash
+        run: |
+          cd Java
+          javac ExprJava.java CParser.java CLexer.java
+          printf '(2 + 3) * 4 - 2^3\n\n' | java ExprJava | grep -F "12"
+
+      - name: Build and Test C# (.NET Framework csc.exe)
+        shell: pwsh
+        run: |
+          cd C#
+          $csc = "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
+          & $csc /nologo /out:exprparser_cs.exe program.cs Parser.cs Lexer.cs
+          "(2 + 3) * 4 - 2^3`n`n" | .\exprparser_cs.exe | Select-String -SimpleMatch "12"
