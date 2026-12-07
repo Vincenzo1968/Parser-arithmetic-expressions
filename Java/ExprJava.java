@@ -27,23 +27,30 @@ import java.io.Console;
 
 public class ExprJava
 {
-    public static void main(String[] args) /* throws IOException */
+    public static void main(String[] args) throws java.io.IOException
 	{
 		String str;
 		CParser parser = new CParser();
 
 		Console c = System.console();
+		java.io.BufferedReader br = (c == null) ? new java.io.BufferedReader(new java.io.InputStreamReader(System.in)) : null;
 		
 		System.out.println();																
 		
 		while( true )
 		{		
 			//String strExpr = c.readLine("Inserisci un'espressione aritmetica: ");		
-			String strExpr = c.readLine("Enter an arithmetic expression: ");		
+			String strExpr;
+			if (c != null) {
+				strExpr = c.readLine("Enter an arithmetic expression: ");
+			} else {
+				System.out.print("Enter an arithmetic expression: ");
+				strExpr = br.readLine();
+			}		
 			
 			System.out.println();															
 						
-			if ( strExpr.length() == 0 )
+			if ( strExpr == null || strExpr.length() == 0 )
 				break;
 
 			System.out.println();															
