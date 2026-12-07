@@ -15,11 +15,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Install compilers (GCC, JDK, Mono)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential default-jdk mono-mcs
-
       - name: Build and Test C
         run: |
           cd C
@@ -38,11 +33,21 @@ jobs:
           javac ExprJava.java CParser.java CLexer.java
           printf '(2 + 3) * 4 - 2^3\n\n' | java ExprJava | grep -F "12"
 
-      - name: Build and Test C#
+      - name: Build and Test C# (.NET SDK)
         run: |
-          cd C#
-          mcs -out:exprparser_cs.exe program.cs Parser.cs Lexer.cs
-          printf '(2 + 3) * 4 - 2^3\n\n' | mono exprparser_cs.exe | grep -F "12"
+          mkdir -p /tmp/cs_test
+          cp C#/program.cs C#/Parser.cs C#/Lexer.cs /tmp/cs_test/
+          cat << 'CSPROJ' > /tmp/cs_test/exprparser_cs.csproj
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>Exe</OutputType>
+              <TargetFramework>net8.0</TargetFramework>
+              <ImplicitUsings>disable</ImplicitUsings>
+              <Nullable>disable</Nullable>
+            </PropertyGroup>
+          </Project>
+          CSPROJ
+          printf '(2 + 3) * 4 - 2^3\n\n' | dotnet run --project /tmp/cs_test/exprparser_cs.csproj | grep -F "12"
 
   build-windows:
     name: Windows Native (C, C++, Java, C#)
