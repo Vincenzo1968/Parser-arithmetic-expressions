@@ -1,6 +1,13 @@
 Parser-arithmetic-expressions
 =============================
 
+[![CI](https://github.com/Vincenzo1968/Parser-arithmetic-expressions/actions/workflows/ci.yml/badge.svg)](https://github.com/Vincenzo1968/Parser-arithmetic-expressions/actions/workflows/ci.yml)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://gnu.org)
+[![Languages: C | C++ | Java | C#](https://img.shields.io/badge/Languages-C%20%7C%20C%2B%2B%20%7C%20Java%20%7C%20C%23-00599C.svg)](https://github.com/Vincenzo1968/Parser-arithmetic-expressions)
+[![Platform: Linux | Windows](https://img.shields.io/badge/Platform-Linux%20%7C%20Windows-lightgrey.svg)](https://github.com/Vincenzo1968/Parser-arithmetic-expressions/blob/master/how_to_compile.md)
+[![Dependencies: None](https://img.shields.io/badge/Dependencies-zero-brightgreen.svg)](https://github.com/Vincenzo1968/Parser-arithmetic-expressions/blob/master/how_to_compile.md)
+[![Release](https://img.shields.io/github/v/release/Vincenzo1968/Parser-arithmetic-expressions?color=brightgreen)](https://github.com/Vincenzo1968/Parser-arithmetic-expressions/releases)
+
 Arithmetic expressions recursive descent parser
 -----------------------------------------------
 
