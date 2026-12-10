@@ -21,7 +21,7 @@
 */
 
 #include <stdio.h>
-#include <stdlib.h>  
+#include <stdlib.h>
 #include <ctype.h>
 #include <string.h>
 #include <time.h>
@@ -33,8 +33,8 @@ void initToken(Token *tok)
 {
 	tok->str[0] = '\0';
 	tok->Value = 0;
-	tok->Type = tok->PreviousTokenType = T_EOL;	
-	tok->nNextPos = 0;	
+	tok->Type = tok->PreviousTokenType = T_EOL;
+	tok->nNextPos = 0;
 }
 
 TokenTypeEnum GetNextToken(const char *str, Token *token)
@@ -42,13 +42,13 @@ TokenTypeEnum GetNextToken(const char *str, Token *token)
 	int i;
 	char strToken[255];
 
-	while ( 1 )
+	while (1)
 	{
-		while ( str[token->nNextPos++] == ' ' )
+		while (str[token->nNextPos++] == ' ')
 			;
 		--token->nNextPos;
 
-		if ( str[token->nNextPos] == '\0' )
+		if (str[token->nNextPos] == '\0')
 		{
 			token->Type = T_EOL;
 			strcpy(token->str, "\n");
@@ -56,14 +56,14 @@ TokenTypeEnum GetNextToken(const char *str, Token *token)
 			token->PreviousTokenType = T_EOL;
 			return T_EOL;
 		}
-		else if ( isdigit(str[token->nNextPos]) )
+		else if (isdigit(str[token->nNextPos]))
 		{
 			i = 0;
-			while ( isdigit(strToken[i++] = str[token->nNextPos++]) )
+			while (isdigit(strToken[i++] = str[token->nNextPos++]))
 				;
-			if ( str[token->nNextPos - 1] == '.' )
+			if (str[token->nNextPos - 1] == '.')
 			{
-				while ( isdigit(strToken[i++] = str[token->nNextPos++]) )
+				while (isdigit(strToken[i++] = str[token->nNextPos++]))
 					;
 				strToken[i - 1] = '\0';
 				--token->nNextPos;
@@ -80,33 +80,33 @@ TokenTypeEnum GetNextToken(const char *str, Token *token)
 				token->Type = T_NUMBER;
 				strcpy(token->str, strToken);
 				token->Value = atof(strToken);
-				token->PreviousTokenType = T_NUMBER;				
+				token->PreviousTokenType = T_NUMBER;
 				return T_NUMBER;
 			}
 		}
-		else if ( str[token->nNextPos] == '.' )
+		else if (str[token->nNextPos] == '.')
 		{
 			i = 0;
 			strToken[i++] = str[token->nNextPos++];
-			while ( isdigit(strToken[i++] = str[token->nNextPos++]) )
+			while (isdigit(strToken[i++] = str[token->nNextPos++]))
 				;
 			strToken[i - 1] = '\0';
 			--token->nNextPos;
 			token->Type = T_NUMBER;
 			strcpy(token->str, strToken);
 			token->Value = atof(strToken);
-			token->PreviousTokenType = T_NUMBER;			
+			token->PreviousTokenType = T_NUMBER;
 			return T_NUMBER;
 		}
-		else if ( str[token->nNextPos] == '(' )
+		else if (str[token->nNextPos] == '(')
 		{
 			token->Type = T_OPAREN;
 			strcpy(token->str, "(");
 			++token->nNextPos;
-			token->PreviousTokenType = T_OPAREN;			
+			token->PreviousTokenType = T_OPAREN;
 			return T_OPAREN;
 		}
-		else if ( str[token->nNextPos] == ')' )
+		else if (str[token->nNextPos] == ')')
 		{
 			token->Type = T_CPAREN;
 			strcpy(token->str, ")");
@@ -114,14 +114,14 @@ TokenTypeEnum GetNextToken(const char *str, Token *token)
 			token->PreviousTokenType = T_CPAREN;
 			return T_CPAREN;
 		}
-		else if ( str[token->nNextPos] == '+' )
+		else if (str[token->nNextPos] == '+')
 		{
 			strcpy(token->str, "+");
 			++token->nNextPos;
-			if ( token->PreviousTokenType == T_CPAREN || token->PreviousTokenType == T_NUMBER )
+			if (token->PreviousTokenType == T_CPAREN || token->PreviousTokenType == T_NUMBER)
 			{
 				token->Type = T_PLUS;
-				token->PreviousTokenType = T_PLUS;				
+				token->PreviousTokenType = T_PLUS;
 				return T_PLUS;
 			}
 			else
@@ -131,14 +131,14 @@ TokenTypeEnum GetNextToken(const char *str, Token *token)
 				return T_UPLUS;
 			}
 		}
-		else if ( str[token->nNextPos] == '-' )
+		else if (str[token->nNextPos] == '-')
 		{
 			strcpy(token->str, "-");
 			++token->nNextPos;
-			if ( token->PreviousTokenType == T_CPAREN || token->PreviousTokenType == T_NUMBER )
+			if (token->PreviousTokenType == T_CPAREN || token->PreviousTokenType == T_NUMBER)
 			{
 				token->Type = T_MINUS;
-				token->PreviousTokenType = T_MINUS;				
+				token->PreviousTokenType = T_MINUS;
 				return T_MINUS;
 			}
 			else
@@ -148,15 +148,15 @@ TokenTypeEnum GetNextToken(const char *str, Token *token)
 				return T_UMINUS;
 			}
 		}
-		else if ( str[token->nNextPos] == '*' )
+		else if (str[token->nNextPos] == '*')
 		{
 			token->Type = T_MULT;
 			strcpy(token->str, "*");
 			++token->nNextPos;
-			token->PreviousTokenType = T_MULT;			
+			token->PreviousTokenType = T_MULT;
 			return T_MULT;
 		}
-		else if ( str[token->nNextPos] == '/' )
+		else if (str[token->nNextPos] == '/')
 		{
 			token->Type = T_DIV;
 			strcpy(token->str, "/");
@@ -164,7 +164,7 @@ TokenTypeEnum GetNextToken(const char *str, Token *token)
 			token->PreviousTokenType = T_DIV;
 			return T_DIV;
 		}
-		else if ( str[token->nNextPos] == '^' )
+		else if (str[token->nNextPos] == '^')
 		{
 			token->Type = T_EXP;
 			strcpy(token->str, "^");

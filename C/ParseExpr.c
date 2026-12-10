@@ -30,20 +30,20 @@ int main()
 {
 	char strExpr[255];
 	double dblRes;
-	
-	while( 1 )
-	{		
+
+	while (1)
+	{
 		printf("Enter an arithmetic expression: ");
-		
-		if ( fgets(strExpr, 254, stdin) == NULL )
+
+		if (fgets(strExpr, 254, stdin) == NULL)
 			break;
-			
+
 		strExpr[strlen(strExpr) - 1] = '\0';
-	
-		if ( strlen(strExpr) == 0 )
+
+		if (strlen(strExpr) == 0)
 			break;
-		
-		if ( Parse(strExpr, &dblRes) )
+
+		if (Parse(strExpr, &dblRes))
 			printf("\nThe result is: %lf\n\n", dblRes);
 	}
 
@@ -55,25 +55,25 @@ int main()
 {
 	char strExpr[255];
 	Token tok;
-	
+
 	while( 1 )
-	{		
+	{
 		printf("Enter an arithmetic expression: ");
-		
+
 		if ( fgets(strExpr, 254, stdin) == NULL )
 			break;
-			
+
 		strExpr[strlen(strExpr) - 1] = '\0';
 
 		if ( strlen(strExpr) == 0 )
 			break;
-				
+
 		initToken(&tok);
-	
+
 		printf("\nToken List:\n\n");
 
 		GetNextToken(strExpr, &tok);
-		
+
 		while ( tok.Type != T_EOL )
 		{
 			if ( tok.Type == T_PLUS )
@@ -87,7 +87,7 @@ int main()
 			if ( tok.Type == T_UMINUS )
 				printf("UMINUS\n");
 			if ( tok.Type == T_UPLUS )
-				printf("UPLUS\n");				
+				printf("UPLUS\n");
 			if ( tok.Type == T_CPAREN )
 				printf("CPAREN\n");
 			if ( tok.Type == T_OPAREN )
@@ -98,13 +98,13 @@ int main()
 				printf("UNKNOWN\n");
 
 			printf("Token: <%s>\n", tok.str);
-			GetNextToken(strExpr, &tok);	
-					
+			GetNextToken(strExpr, &tok);
+
 			if ( tok.Type == T_EOL )
 				printf("EOL\n");
 		}
-	} 
-	
+	}
+
 	return 0;
 }
 */

@@ -37,7 +37,7 @@
 <fact>   = - <expon> | <expon>
 <expon>  = <factp> <exponp>
 <exponp> = ^ <factp> <exponp> | epsilon
-<factp>  = ( <expr> ) | NUM 
+<factp>  = ( <expr> ) | NUM
 */
 
 /*
@@ -69,9 +69,9 @@ FOLLOW(factp)  = { ^ / * - + ) $ }
 
 int Parse(const char *strExpr, double *dblRet)
 {
-	int ret = 1;	
+	int ret = 1;
 	ParserData md;
-	
+
 	*dblRet = 0;
 
 	strcpy(md.m_strExpr, strExpr);
@@ -81,15 +81,15 @@ int Parse(const char *strExpr, double *dblRet)
 	initToken(&(md.m_Token));
 	GetNextToken(md.m_strExpr, &(md.m_Token));
 
-	while ( ret && md.m_Token.Type != T_EOL )
+	while (ret && md.m_Token.Type != T_EOL)
 	{
 		ret = expr(&md);
 	}
 
-	if ( md.m_top >= 0 )
+	if (md.m_top >= 0)
 		md.m_value = md.m_stack[md.m_top--];
 	md.m_top = -1;
-	
+
 	*dblRet = md.m_value;
 
 	return ret;
@@ -97,25 +97,24 @@ int Parse(const char *strExpr, double *dblRet)
 
 int match(TokenTypeEnum ExpectedToken, ParserData *pd)
 {
-	if ( pd->m_Token.Type == ExpectedToken )
+	if (pd->m_Token.Type == ExpectedToken)
 	{
-		GetNextToken(pd->m_strExpr, &(pd->m_Token));		
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 		return 1;
 	}
 
 	return 0;
 }
 
-
-/* <expr> = <term> <exprp> */	
+/* <expr> = <term> <exprp> */
 int expr(ParserData *pd)
 {
-	if ( !term(pd) )
+	if (!term(pd))
 		return 0;
-			
-	if ( !exprp(pd) )
+
+	if (!exprp(pd))
 		return 0;
-			
+
 	return 1;
 }
 
@@ -123,51 +122,51 @@ int expr(ParserData *pd)
 int exprp(ParserData *pd)
 {
 	double right, left;
-			
-	switch ( pd->m_Token.Type )
+
+	switch (pd->m_Token.Type)
 	{
-		case T_PLUS:	
-			GetNextToken(pd->m_strExpr, &(pd->m_Token));
-			if ( !term(pd) )
-				return 0;
-			right = pd->m_stack[pd->m_top--];
-			left  = pd->m_stack[pd->m_top--];
-			pd->m_stack[++pd->m_top] = left + right;
-			if ( !exprp(pd) )
-				return 0;
-			break;
-		case T_MINUS:
-			GetNextToken(pd->m_strExpr, &(pd->m_Token));			
-			if ( !term(pd) )
-				return 0;
-			right = pd->m_stack[pd->m_top--];
-			left  = pd->m_stack[pd->m_top--];
-			pd->m_stack[++pd->m_top] = left - right;
-			if ( !exprp(pd) )
-				return 0;			
-			break;
-		case T_CPAREN: /* epsilon */
-			break;
-		case T_EOL:    /* epsilon */
-			break;
-		default:
-			/* printf("Errore di sintassi.\n"); */
-			printf("Syntax error.\n");
-			return 0;			
+	case T_PLUS:
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
+		if (!term(pd))
+			return 0;
+		right = pd->m_stack[pd->m_top--];
+		left = pd->m_stack[pd->m_top--];
+		pd->m_stack[++pd->m_top] = left + right;
+		if (!exprp(pd))
+			return 0;
+		break;
+	case T_MINUS:
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
+		if (!term(pd))
+			return 0;
+		right = pd->m_stack[pd->m_top--];
+		left = pd->m_stack[pd->m_top--];
+		pd->m_stack[++pd->m_top] = left - right;
+		if (!exprp(pd))
+			return 0;
+		break;
+	case T_CPAREN: /* epsilon */
+		break;
+	case T_EOL: /* epsilon */
+		break;
+	default:
+		/* printf("Errore di sintassi.\n"); */
+		printf("Syntax error.\n");
+		return 0;
 	}
-		
+
 	return 1;
-}	
+}
 
 /* <term> = <fact> <termp> */
 int term(ParserData *pd)
 {
-	if ( !fact(pd) )
+	if (!fact(pd))
 		return 0;
-		
-	if ( !termp(pd) )
+
+	if (!termp(pd))
 		return 0;
-			
+
 	return 1;
 }
 
@@ -175,49 +174,49 @@ int term(ParserData *pd)
 int termp(ParserData *pd)
 {
 	double right, left;
-			
-	switch ( pd->m_Token.Type )
+
+	switch (pd->m_Token.Type)
 	{
-		case T_MULT:	
-			GetNextToken(pd->m_strExpr, &(pd->m_Token));
-			if ( !fact(pd) )
-				return 0;
-			right = pd->m_stack[pd->m_top--];
-			left  = pd->m_stack[pd->m_top--];
-			pd->m_stack[++pd->m_top] = left * right;
-			if ( !termp(pd) )
-				return 0;
-			break;
-		case T_DIV:
-			GetNextToken(pd->m_strExpr, &(pd->m_Token));			
-			if ( !fact(pd) )
-				return 0;
-			right = pd->m_stack[pd->m_top--];
-			if ( right == 0 )
-			{
-				/* printf("Errore: divisione per zero.\n"); */
-				printf("Error: division by zero.\n");
-				return 0;
-			}
-			left  = pd->m_stack[pd->m_top--];
-			pd->m_stack[++pd->m_top] = left / right;
-			if ( !termp(pd) )
-				return 0;			
-			break;
-		case T_PLUS:   /* epsilon */
-			break;
-		case T_MINUS:  /* epsilon */			
-			break;			
-		case T_CPAREN: /* epsilon */
-			break;			
-		case T_EOL:    /* epsilon */		
-			break;
-		default:
-			/* printf("Errore di sintassi.\n"); */
-			printf("Syntax error.\n");
+	case T_MULT:
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
+		if (!fact(pd))
 			return 0;
+		right = pd->m_stack[pd->m_top--];
+		left = pd->m_stack[pd->m_top--];
+		pd->m_stack[++pd->m_top] = left * right;
+		if (!termp(pd))
+			return 0;
+		break;
+	case T_DIV:
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
+		if (!fact(pd))
+			return 0;
+		right = pd->m_stack[pd->m_top--];
+		if (right == 0)
+		{
+			/* printf("Errore: divisione per zero.\n"); */
+			printf("Error: division by zero.\n");
+			return 0;
+		}
+		left = pd->m_stack[pd->m_top--];
+		pd->m_stack[++pd->m_top] = left / right;
+		if (!termp(pd))
+			return 0;
+		break;
+	case T_PLUS: /* epsilon */
+		break;
+	case T_MINUS: /* epsilon */
+		break;
+	case T_CPAREN: /* epsilon */
+		break;
+	case T_EOL: /* epsilon */
+		break;
+	default:
+		/* printf("Errore di sintassi.\n"); */
+		printf("Syntax error.\n");
+		return 0;
 	}
-		
+
 	return 1;
 }
 
@@ -225,31 +224,31 @@ int termp(ParserData *pd)
 int fact(ParserData *pd)
 {
 	int bUMinus = 0;
-		
-	if ( pd->m_Token.Type == T_UMINUS )
+
+	if (pd->m_Token.Type == T_UMINUS)
 	{
 		bUMinus = 1;
 		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 	}
-			
-	if ( !expon(pd) )
+
+	if (!expon(pd))
 		return 0;
-			
-	if ( bUMinus )
+
+	if (bUMinus)
 		pd->m_stack[pd->m_top] *= -1;
-			
+
 	return 1;
-}	
+}
 
 /* <expon>  = <factp> <exponp> */
 int expon(ParserData *pd)
 {
-	if ( !factp(pd) )
+	if (!factp(pd))
 		return 0;
-			
-	if ( !exponp(pd) )
+
+	if (!exponp(pd))
 		return 0;
-		
+
 	return 1;
 }
 
@@ -257,61 +256,61 @@ int expon(ParserData *pd)
 int exponp(ParserData *pd)
 {
 	double right, left;
-		
+
 	/* FOLLOW(exponp) = { / * - + ) $ } */
-			
-	switch ( pd->m_Token.Type )
+
+	switch (pd->m_Token.Type)
 	{
-		case T_EXP:	
-			GetNextToken(pd->m_strExpr, &(pd->m_Token));
-			if ( !factp(pd) )
-				return 0;
-			/*
-			right = pd->m_stack[pd->m_top--];
-			left  = pd->m_stack[pd->m_top--];
-			pd->m_stack[++pd->m_top] = pow(left, right);
-			*/
-			if ( !exponp(pd) )
-				return 0;
-			/*
-			va messo qui perché l'operatore ^ è associativo a destra.
-			placed here because the ^ operator is right associative.
-			*/
-			right = pd->m_stack[pd->m_top--];
-			left  = pd->m_stack[pd->m_top--];
-			pd->m_stack[++pd->m_top] = pow(left, right);
-			break;
-		case T_PLUS:   /* epsilon */
-			break;
-		case T_MINUS:  /* epsilon */
-			break;				
-		case T_MULT:   /* epsilon */
-			break;
-		case T_DIV:    /* epsilon */			
-			break;			
-		case T_CPAREN: /* epsilon */
-			break;			
-		case T_EOL:    /* epsilon */		
-			break;
-		default:
-			/* printf("Errore di sintassi.\n"); */
-			printf("Syntax error.\n");
+	case T_EXP:
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
+		if (!factp(pd))
 			return 0;
+		/*
+		right = pd->m_stack[pd->m_top--];
+		left  = pd->m_stack[pd->m_top--];
+		pd->m_stack[++pd->m_top] = pow(left, right);
+		*/
+		if (!exponp(pd))
+			return 0;
+		/*
+		va messo qui perché l'operatore ^ è associativo a destra.
+		placed here because the ^ operator is right associative.
+		*/
+		right = pd->m_stack[pd->m_top--];
+		left = pd->m_stack[pd->m_top--];
+		pd->m_stack[++pd->m_top] = pow(left, right);
+		break;
+	case T_PLUS: /* epsilon */
+		break;
+	case T_MINUS: /* epsilon */
+		break;
+	case T_MULT: /* epsilon */
+		break;
+	case T_DIV: /* epsilon */
+		break;
+	case T_CPAREN: /* epsilon */
+		break;
+	case T_EOL: /* epsilon */
+		break;
+	default:
+		/* printf("Errore di sintassi.\n"); */
+		printf("Syntax error.\n");
+		return 0;
 	}
-		
+
 	return 1;
-}	
+}
 
 /* <factp>  = ( <expr> ) | NUM */
 int factp(ParserData *pd)
 {
-	switch( pd->m_Token.Type )
+	switch (pd->m_Token.Type)
 	{
 	case T_OPAREN:
 		GetNextToken(pd->m_strExpr, &(pd->m_Token));
-		if ( !expr(pd) )
+		if (!expr(pd))
 			return 0;
-		if ( !match(T_CPAREN, pd) )
+		if (!match(T_CPAREN, pd))
 		{
 			/* printf("Errore: parentesi non bilanciate.\n"); */
 			printf("Error: unmatched parentheses.\n");
@@ -321,7 +320,7 @@ int factp(ParserData *pd)
 	case T_NUMBER:
 		pd->m_stack[++pd->m_top] = pd->m_Token.Value;
 		GetNextToken(pd->m_strExpr, &(pd->m_Token));
-		break;			
+		break;
 	default:
 		/* printf("Errore: atteso numero o parentesi aperta.\n"); */
 		printf("Error: expected number or opening parenthesis.\n");

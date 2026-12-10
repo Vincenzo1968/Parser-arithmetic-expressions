@@ -40,9 +40,9 @@ expr4 : T_NUMBER
 
 int Parse(const char *strExpr, double *dblRet)
 {
-	int ret = 1;	
+	int ret = 1;
 	ParserData md;
-	
+
 	*dblRet = 0;
 
 	strcpy(md.m_strExpr, strExpr);
@@ -52,15 +52,15 @@ int Parse(const char *strExpr, double *dblRet)
 	initToken(&(md.m_Token));
 	GetNextToken(md.m_strExpr, &(md.m_Token));
 
-	while ( ret && md.m_Token.Type != T_EOL )
+	while (ret && md.m_Token.Type != T_EOL)
 	{
 		ret = expr(&md);
 	}
 
-	if ( md.m_top >= 0 )
+	if (md.m_top >= 0)
 		md.m_value = md.m_stack[md.m_top--];
 	md.m_top = -1;
-	
+
 	*dblRet = md.m_value;
 
 	return ret;
@@ -68,9 +68,9 @@ int Parse(const char *strExpr, double *dblRet)
 
 int match(TokenTypeEnum ExpectedToken, ParserData *pd)
 {
-	if ( pd->m_Token.Type == ExpectedToken )
+	if (pd->m_Token.Type == ExpectedToken)
 	{
-		GetNextToken(pd->m_strExpr, &(pd->m_Token));		
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 		return 1;
 	}
 
@@ -83,25 +83,25 @@ int expr(ParserData *pd)
 	double right, left;
 	int currToken;
 
-	if ( !expr1(pd) )
+	if (!expr1(pd))
 		return 0;
 
-	while ( pd->m_Token.Type == T_PLUS || pd->m_Token.Type == T_MINUS )
+	while (pd->m_Token.Type == T_PLUS || pd->m_Token.Type == T_MINUS)
 	{
 		currToken = pd->m_Token.Type;
 		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 
-		if ( !expr1(pd) )
+		if (!expr1(pd))
 			return 0;
 
 		right = pd->m_stack[pd->m_top--];
-		left  = pd->m_stack[pd->m_top--];
+		left = pd->m_stack[pd->m_top--];
 
-		if ( currToken == T_PLUS )
+		if (currToken == T_PLUS)
 		{
 			pd->m_stack[++pd->m_top] = left + right;
 		}
-		else if ( currToken == T_MINUS )
+		else if (currToken == T_MINUS)
 		{
 			pd->m_stack[++pd->m_top] = left - right;
 		}
@@ -116,27 +116,27 @@ int expr1(ParserData *pd)
 	double right, left;
 	int currToken;
 
-	if ( !expr2(pd) )
+	if (!expr2(pd))
 		return 0;
 
-	while ( pd->m_Token.Type == T_MULT || pd->m_Token.Type == T_DIV )
+	while (pd->m_Token.Type == T_MULT || pd->m_Token.Type == T_DIV)
 	{
 		currToken = pd->m_Token.Type;
 		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 
-		if ( !expr2(pd) )
+		if (!expr2(pd))
 			return 0;
 
 		right = pd->m_stack[pd->m_top--];
-		left  = pd->m_stack[pd->m_top--];
-		
-		if ( currToken == T_MULT )
+		left = pd->m_stack[pd->m_top--];
+
+		if (currToken == T_MULT)
 		{
 			pd->m_stack[++pd->m_top] = left * right;
 		}
-		else if ( currToken == T_DIV )
+		else if (currToken == T_DIV)
 		{
-			if ( right == 0 )
+			if (right == 0)
 			{
 				printf("Error: division by zero.\n");
 				return 0;
@@ -155,15 +155,15 @@ int expr2(ParserData *pd)
 	double dblValue;
 
 	currToken = pd->m_Token.Type;
-	if ( pd->m_Token.Type == T_UMINUS )
+	if (pd->m_Token.Type == T_UMINUS)
 	{
-		GetNextToken(pd->m_strExpr, &(pd->m_Token));		
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 	}
 
-	if ( !expr3(pd) )
+	if (!expr3(pd))
 		return 0;
 
-	if ( currToken == T_UMINUS )
+	if (currToken == T_UMINUS)
 	{
 		dblValue = pd->m_stack[pd->m_top--];
 		dblValue *= -1;
@@ -179,28 +179,28 @@ int expr3(ParserData *pd)
 	double right, left;
 	int count = 0;
 
-	if ( !expr4(pd) )
+	if (!expr4(pd))
 		return 0;
 
-	while ( pd->m_Token.Type == T_EXP )
+	while (pd->m_Token.Type == T_EXP)
 	{
 		count++;
-		
+
 		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 
-		if ( !expr4(pd) )
+		if (!expr4(pd))
 			return 0;
 	}
-	
-	while ( count )
+
+	while (count)
 	{
 		right = pd->m_stack[pd->m_top--];
-		left  = pd->m_stack[pd->m_top--];
-		
+		left = pd->m_stack[pd->m_top--];
+
 		pd->m_stack[++pd->m_top] = pow(left, right);
-		
+
 		count--;
-	}	
+	}
 
 	return 1;
 }
@@ -208,17 +208,17 @@ int expr3(ParserData *pd)
 /* expr4 : T_NUMBER | '(' expr ')' */
 int expr4(ParserData *pd)
 {
-	switch( pd->m_Token.Type )
+	switch (pd->m_Token.Type)
 	{
 	case T_NUMBER:
 		pd->m_stack[++pd->m_top] = pd->m_Token.Value;
-		GetNextToken(pd->m_strExpr, &(pd->m_Token));		
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
 		break;
 	case T_OPAREN:
-		GetNextToken(pd->m_strExpr, &(pd->m_Token));		
-		if ( !expr(pd) )
+		GetNextToken(pd->m_strExpr, &(pd->m_Token));
+		if (!expr(pd))
 			return 0;
-		if ( !match(T_CPAREN, pd) )
+		if (!match(T_CPAREN, pd))
 		{
 			printf("Error: unmatched parentheses.\n");
 			return 0;

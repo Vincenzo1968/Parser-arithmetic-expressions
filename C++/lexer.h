@@ -32,24 +32,24 @@ typedef enum tagTokenType
 	T_NUMBER,
 	T_OPAREN,
 	T_CPAREN,
-	T_EXP,	
+	T_EXP,
 	T_UMINUS,
 	T_MULT,
 	T_DIV,
 	T_PLUS,
 	T_MINUS
-}TokenTypeEnum;
+} TokenTypeEnum;
 
 typedef struct tagToken
 {
 	TokenTypeEnum Type;
 	char str[55];
 	double Value;
-}Token;
+} Token;
 
 class CLexer
 {
-public:
+  public:
 	CLexer()
 	{
 		m_strExpr[0] = '\0';
@@ -66,11 +66,10 @@ public:
 
 	Token m_currToken;
 
-private:
+  private:
 	char m_strExpr[256];
 	int m_nNextPos;
 	TokenTypeEnum m_PreviousTokenType;
 };
 
 #endif // LEXER_H
-

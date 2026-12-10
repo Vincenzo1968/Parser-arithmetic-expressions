@@ -31,11 +31,10 @@ typedef struct tagParserData
 {
 	char m_strExpr[255];
 	Token m_Token;
-	int m_top;              
+	int m_top;
 	double m_stack[MAXSTACK];
-	double m_value;	
+	double m_value;
 } ParserData;
-
 
 int Parse(const char *strExpr, double *dblRet);
 

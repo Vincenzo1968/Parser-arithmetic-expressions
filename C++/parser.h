@@ -29,7 +29,7 @@
 
 class CParser
 {
-public:
+  public:
 	CParser()
 	{
 		m_strExpr[0] = '\0';
@@ -43,7 +43,7 @@ public:
 		return m_value;
 	}
 
-private:
+  private:
 	bool expr();
 	bool expr1();
 	bool expr2();
@@ -52,7 +52,7 @@ private:
 
 	bool match(TokenTypeEnum ExpectedToken)
 	{
-		if ( m_Lexer.m_currToken.Type == ExpectedToken )
+		if (m_Lexer.m_currToken.Type == ExpectedToken)
 		{
 			m_Lexer.GetNextToken();
 			return true;
@@ -63,11 +63,9 @@ private:
 
 	CLexer m_Lexer;
 	char m_strExpr[256];
-	int m_top;              
+	int m_top;
 	double m_stack[MAXSTACK];
 	double m_value;
 };
 
-
 #endif // PARSER_H
-
